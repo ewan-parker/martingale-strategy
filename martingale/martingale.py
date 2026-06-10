@@ -1,17 +1,20 @@
 import random
+import matplotlib.pyplot as plt
 
-def play_n_hands(num_hands=100):
+def play(num_hands=100):
     bankroll = 1000
-    base_bet = 1
+    base_bet = 5
     bet = base_bet
+
+    history = [bankroll]
 
     for _ in range(num_hands):
 
         if bankroll <= 0:
-            return 0
+            break
 
         if bet > bankroll:
-            return bankroll
+            break
 
         if random.random() < 0.50:
             bankroll += bet
@@ -20,12 +23,16 @@ def play_n_hands(num_hands=100):
             bankroll -= bet
             bet *= 2
 
-    return bankroll
+        history.append(bankroll)
 
-results = [play_n_hands() for _ in range(10_000)]
+    return history
 
-avg = sum(results) / len(results)
-busts = sum(1 for r in results if r == 0)
+num_players = 20
+for _ in range(num_players):  # 20 simulations
+    path = play()
+    plt.plot(path, alpha=0.6)
 
-print("Average bankroll:", avg)
-print("Bust rate:", busts / len(results))
+plt.xlabel("Hand Number")
+plt.ylabel("Bankroll")
+plt.title(f"Martingale Bankroll Over Time, {num_players} players")
+plt.show()
